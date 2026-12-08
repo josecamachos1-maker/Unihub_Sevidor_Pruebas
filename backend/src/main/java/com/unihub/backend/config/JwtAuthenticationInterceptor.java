@@ -70,7 +70,12 @@ public class JwtAuthenticationInterceptor implements HandlerInterceptor {
         return (HttpMethod.POST.matches(method) && path.equals("/api/ayudante-materia"))
                 || (HttpMethod.POST.matches(method) && path.matches("/api/solicitud-ayudante/\\d+/(aprobar|rechazar)"))
                 || (HttpMethod.GET.matches(method) && path.equals("/api/ayudante-materia/pendientes"))
-                || (HttpMethod.POST.matches(method) && path.matches("/api/ayudante-materia/\\d+/(aprobar|rechazar)"));
+                || (HttpMethod.POST.matches(method) && path.matches("/api/ayudante-materia/\\d+/(aprobar|rechazar)"))
+                || (HttpMethod.GET.matches(method) && (path.equals("/api/solicitud-material")
+                    || path.equals("/api/solicitud-material/pendientes")))
+                || (HttpMethod.POST.matches(method)
+                    && path.matches("/api/solicitud-material/\\d+/(aprobar|rechazar)"))
+                || (HttpMethod.DELETE.matches(method) && path.matches("/api/solicitud-material/\\d+"));
     }
 
     private boolean esPublica(HttpServletRequest request) {
@@ -81,10 +86,9 @@ public class JwtAuthenticationInterceptor implements HandlerInterceptor {
             return false;
         }
 
-        // HU-14: consultar y actualizar solicitudes de material, listar materiales
-        // aprobados y consultar solicitudes de ayudante son operaciones públicas
-        // (no requieren JWT).
-        if (path.startsWith("/api/solicitud-material") || "/api/material/aprobados".equals(path)) {
+        // HU-14 y HU-36: listar materiales aprobados, consultar solicitudes de
+        // ayudante y consultar la actividad de un estudiante son operaciones públicas.
+        if ("/api/material/aprobados".equals(path)) {
             return true;
         }
         if (HttpMethod.GET.matches(method)
@@ -93,11 +97,17 @@ public class JwtAuthenticationInterceptor implements HandlerInterceptor {
             return true;
         }
 
+        // HU-51: la gestión de materias aprobadas no requiere JWT.
+        if (path.matches("/api/estudiantes/\\d+/materias-aprobadas(/.*)?")) {
+            return true;
+        }
+
         if ("/api/test".equals(path) || "/api/health/database".equals(path)
                 || (HttpMethod.POST.matches(method)
                     && ("/api/estudiantes".equals(path) || "/api/estudiantes/login".equals(path)
                         || "/api/estudiantes/recuperar-contrasena".equals(path)
                         || path.startsWith("/api/horarios/")
+                         || "/api/horarios-materia".equals(path)
                         || "/api/material/subir".equals(path)
                         || "/api/docentes".equals(path) || "/api/docente-materia".equals(path)))) {
             return true;
@@ -105,9 +115,10 @@ public class JwtAuthenticationInterceptor implements HandlerInterceptor {
 
         if (HttpMethod.GET.matches(method)) {
             return !path.matches("/api/estudiantes/\\d+")
+                    && !"/api/estudiantes/me/materiales".equals(path)
                     && !path.matches("/api/calificacion-(materia|docente)/estudiante/.*")
+                    && !path.startsWith("/api/solicitud-material")
                     && !path.startsWith("/api/solicitud-ayudante")
-                    && !path.startsWith("/api/actividad-estudiante")
                     && !path.equals("/api/ayudante-materia/pendientes");
         }
         return false;

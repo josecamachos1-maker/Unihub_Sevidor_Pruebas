@@ -205,6 +205,37 @@ export const MESSAGES_EN = {
   MATERIAL_PREVIEW_CLOSE: 'Close preview',
   MATERIAL_ACTION_ERROR: 'Could not retrieve the material. Please try again.',
 
+  MATERIAL_MODAL_TITULO: 'Add material',
+  MATERIAL_MODAL_SUBTITULO:
+    'The material is published after review by the administration team.',
+  MATERIAL_LABEL_MATERIA: 'Subject',
+  MATERIAL_LABEL_DOCENTE: 'Teacher',
+  MATERIAL_LABEL_SEMESTRE: 'Semester',
+  MATERIAL_LABEL_TIPO: 'Type',
+  MATERIAL_LABEL_TITULO: 'Title',
+  MATERIAL_LABEL_DESCRIPCION: 'Description',
+  MATERIAL_LABEL_ARCHIVO: 'File',
+  MATERIAL_BOTON_ENVIAR: 'Send material',
+  MATERIAL_BOTON_CERRAR: 'Close',
+  MATERIAL_PLACEHOLDER_TITULO: 'E.g. First partial solved',
+  MATERIAL_PLACEHOLDER_DESCRIPCION: 'What does the document contain?',
+  MATERIAL_ARCHIVO_SELECCIONADO: 'File selected',
+  MATERIAL_ERROR_CAMPO_REQUERIDO: 'This field is required.',
+  MATERIAL_ERROR_ARCHIVO_REQUERIDO: 'You must select a file.',
+  MATERIAL_ERROR_EXTENSION_NO_PERMITIDA: 'File format not allowed.',
+  MATERIAL_ERROR_TAMANIO_EXCEDIDO:
+    'The file exceeds the maximum allowed size of 20 MB.',
+  MATERIAL_ERROR_TIPO_ARCHIVO_INCONSISTENTE:
+    'The file type does not match the selected extension.',
+  MATERIAL_ERROR_SEMESTRE_INVALIDO:
+    'The semester must be a number between 1 and 20.',
+  MATERIAL_ERROR_ENVIO: 'Could not upload the material. Please try again.',
+  MATERIAL_ERROR_SIN_SESION:
+    'You must log in to upload academic material.',
+  MATERIAL_EXITO:
+    'Your academic material was submitted successfully and is pending review.',
+  MATERIAL_ENVIO: 'Uploading material...',
+
   MATERIA_DETAIL_SECTION_PENDING:
     'This section will be available soon.',
 
@@ -561,30 +592,4 @@ export const MESSAGES_EN = {
   ASSISTANT_APPLICATION_SUBMIT: 'Send application',
   ASSISTANT_APPLICATION_SENDING: 'Sending application...',
   ASSISTANT_APPLICATION_ERROR: 'The teaching assistant application could not be sent.',
-  ASSISTANT_ADMIN_TITLE: 'Teaching assistant applications',
-  ASSISTANT_ADMIN_DESCRIPTION: 'Review pending applications and decide their status.',
-  ASSISTANT_ADMIN_LOADING: 'Loading applications...',
-  ASSISTANT_ADMIN_EMPTY: 'There are no pending applications.',
-  ASSISTANT_ADMIN_LOAD_ERROR: 'Applications could not be loaded.',
-  ASSISTANT_ADMIN_UNAUTHORIZED: 'Your session is not authorized to view this information.',
-  ASSISTANT_ADMIN_FORBIDDEN: 'You do not have permission to manage applications.',
-  ASSISTANT_ADMIN_APPROVE: 'Approve',
-  ASSISTANT_ADMIN_REJECT: 'Reject',
-  ASSISTANT_ADMIN_CONFIRM_APPROVE: 'Confirm approval of this application?',
-  ASSISTANT_ADMIN_CONFIRM_REJECT: 'Confirm rejection of this application?',
-  ASSISTANT_ADMIN_APPROVED: 'Application approved.',
-  ASSISTANT_ADMIN_REJECTED: 'Application rejected.',
-  ASSISTANT_ADMIN_ACTION_ERROR: 'The application could not be updated.',
-  ASSISTANT_ADMIN_STUDENT: 'Student',
-  ASSISTANT_ADMIN_SUBJECT: 'Subject',
-  ASSISTANT_ADMIN_MOTIVATION: 'Motivation',
-  ASSISTANT_ADMIN_GRADE: 'Grade',
-  ASSISTANT_ADMIN_SCHEDULES: 'Schedules',
-  ASSISTANT_ADMIN_STATUS: 'Status',
-  ASSISTANT_ADMIN_BUSY: 'Updating...',
-  ASSISTANT_ADMIN_RETRY: 'Try again',
-  ASSISTANT_ADMIN_TAB_MATERIAL: 'Pending material',
-  ASSISTANT_ADMIN_TAB_APPLICATIONS: 'Assistant applications',
-  ASSISTANT_ADMIN_TAB_REPORTS: 'Reports',
-  ASSISTANT_ADMIN_STATUS_PENDING: 'Pending',
 } as const;

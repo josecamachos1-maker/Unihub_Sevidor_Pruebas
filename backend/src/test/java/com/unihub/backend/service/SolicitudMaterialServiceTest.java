@@ -8,8 +8,10 @@ import com.unihub.backend.entity.Materia;
 import com.unihub.backend.entity.SolicitudMaterial;
 import com.unihub.backend.exception.ResourceNotFoundException;
 import com.unihub.backend.mapper.MaterialMapper;
+import com.unihub.backend.repository.ActividadEstudianteRepository;
 import com.unihub.backend.repository.MaterialRepository;
 import com.unihub.backend.repository.SolicitudMaterialRepository;
+import com.unihub.backend.service.almacenamiento.AlmacenamientoArchivos;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -20,6 +22,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -41,6 +44,12 @@ class SolicitudMaterialServiceTest {
     @Mock
     private MaterialRepository materialRepository;
 
+    @Mock
+    private ActividadEstudianteRepository actividadRepository;
+
+    @Mock
+    private AlmacenamientoArchivos almacenamiento;
+
     private SolicitudMaterialService servicio;
 
     private Estudiante estudiante;
@@ -55,7 +64,9 @@ class SolicitudMaterialServiceTest {
         servicio = new SolicitudMaterialService(
                 solicitudMaterialRepository,
                 materialRepository,
-                new MaterialMapper()
+                new MaterialMapper(),
+                actividadRepository,
+                almacenamiento
         );
 
         estudiante = new Estudiante("Ana Pérez", "hash", "70000000", "ana@example.com", "Sistemas");
@@ -91,6 +102,10 @@ class SolicitudMaterialServiceTest {
         assertEquals(1, respuesta.size());
         assertEquals(SOLICITUD_ID, respuesta.getFirst().id());
         assertEquals("Apunte de clase", respuesta.getFirst().titulo());
+        assertEquals("Programación I", respuesta.getFirst().materia());
+        assertEquals("Carlos Gómez", respuesta.getFirst().docente());
+        assertEquals("Ana Pérez", respuesta.getFirst().usuario());
+        assertEquals("PDF", respuesta.getFirst().tipo());
         assertEquals("PENDIENTE", respuesta.getFirst().estado());
     }
 
@@ -104,6 +119,28 @@ class SolicitudMaterialServiceTest {
 
         assertEquals(1, respuesta.size());
         assertEquals("PENDIENTE", respuesta.getFirst().estado());
+    }
+
+    @Test
+    void obtenerPorEstudianteConservaEstadosYDevuelveSolicitudesRechazadasSinMaterial() {
+        solicitud.aprobar();
+        material.activar();
+        SolicitudMaterial rechazada = new SolicitudMaterial("Material rechazado", estudiante, material);
+        org.springframework.test.util.ReflectionTestUtils.setField(rechazada, "id", 3L);
+        rechazada.negar();
+        rechazada.desvincularMaterial();
+        when(solicitudMaterialRepository.findByEstudianteId(ESTUDIANTE_ID))
+                .thenReturn(List.of(solicitud, rechazada));
+
+        List<SolicitudMaterialResponse> respuesta = servicio.obtenerPorEstudiante(ESTUDIANTE_ID);
+
+        assertEquals(2, respuesta.size());
+        assertEquals("APROBADO", respuesta.get(0).estado());
+        assertEquals("NEGADO", respuesta.get(1).estado());
+        assertEquals("Material rechazado", respuesta.get(1).titulo());
+        assertNull(respuesta.get(1).idMaterial());
+        assertNull(respuesta.get(1).materia());
+        verify(solicitudMaterialRepository).findByEstudianteId(ESTUDIANTE_ID);
     }
 
     @Test
@@ -121,17 +158,62 @@ class SolicitudMaterialServiceTest {
     }
 
     @Test
-    void rechazarCambiaEstadoDeSolicitudYMaterial() {
+    void rechazarCambiaEstadoDeSolicitudYEliminaMaterialYArchivo() {
         when(solicitudMaterialRepository.findById(SOLICITUD_ID)).thenReturn(Optional.of(solicitud));
-        when(materialRepository.findById(MATERIAL_ID)).thenReturn(Optional.of(material));
 
         SolicitudMaterialResponse respuesta = servicio.rechazar(SOLICITUD_ID);
 
         assertEquals("NEGADO", respuesta.estado());
         assertEquals(SolicitudMaterial.EstadoSolicitudMaterial.NEGADO, solicitud.getEstado());
-        assertEquals(Material.EstadoMaterial.RECHAZADO, material.getEstado());
+        verify(almacenamiento).eliminar("materias-3/apunte.pdf");
         verify(solicitudMaterialRepository).save(solicitud);
-        verify(materialRepository).save(material);
+        verify(materialRepository).delete(material);
+    }
+
+    @Test
+    void eliminarSolicitudPendienteEliminaArchivoMaterialYSolicitud() {
+        when(solicitudMaterialRepository.findById(SOLICITUD_ID)).thenReturn(Optional.of(solicitud));
+
+        servicio.eliminar(SOLICITUD_ID);
+
+        verify(almacenamiento).eliminar("materias-3/apunte.pdf");
+        verify(solicitudMaterialRepository).delete(solicitud);
+        verify(materialRepository).delete(material);
+    }
+
+    @Test
+    void eliminarSolicitudPendienteSinLinkEliminaSolicitudSinIntentarBorrarArchivo() {
+        org.springframework.test.util.ReflectionTestUtils.setField(material, "linkMaterial", " ");
+        when(solicitudMaterialRepository.findById(SOLICITUD_ID)).thenReturn(Optional.of(solicitud));
+
+        servicio.eliminar(SOLICITUD_ID);
+
+        verify(almacenamiento, never()).eliminar(any());
+        verify(solicitudMaterialRepository).delete(solicitud);
+        verify(materialRepository).delete(material);
+    }
+
+    @Test
+    void eliminarSolicitudPendienteConLinkNuloNoIntentaBorrarArchivo() {
+        org.springframework.test.util.ReflectionTestUtils.setField(material, "linkMaterial", null);
+        when(solicitudMaterialRepository.findById(SOLICITUD_ID)).thenReturn(Optional.of(solicitud));
+
+        servicio.eliminar(SOLICITUD_ID);
+
+        verify(almacenamiento, never()).eliminar(any());
+        verify(solicitudMaterialRepository).delete(solicitud);
+        verify(materialRepository).delete(material);
+    }
+
+    @Test
+    void eliminarSolicitudPendienteSinMaterialAsociadoDevuelveErrorControlado() {
+        solicitud.desvincularMaterial();
+        when(solicitudMaterialRepository.findById(SOLICITUD_ID)).thenReturn(Optional.of(solicitud));
+
+        assertThrows(ResourceNotFoundException.class, () -> servicio.eliminar(SOLICITUD_ID));
+
+        verify(almacenamiento, never()).eliminar(any());
+        verify(solicitudMaterialRepository, never()).delete(any());
     }
 
     @Test

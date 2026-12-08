@@ -10,11 +10,12 @@ import { Login } from './pages/login/login';
 import { RecuperarContrasena } from './pages/recuperar-contrasena/recuperar-contrasena';
 import { Perfil } from './pages/perfil/perfil';
 import { MiActividadComponent } from './pages/mi-actividad/mi-actividad.component';
+import { MisMateriales } from './pages/mis-materiales/mis-materiales';
 import { HorariosComponent } from './pages/horarios/horarios.component';
 import { authGuard } from './guards/auth.guard';
 import { materiasTreeGuard } from './guards/materias-tree.guard';
 import { adminGuard } from './guards/admin.guard';
-import { SolicitudesAyudanteAdminComponent } from './pages/solicitudes-ayudante-admin/solicitudes-ayudante-admin.component';
+import { AdminComponent } from './pages/admin/admin.component';
 
 export const routes: Routes = [
 
@@ -41,28 +42,38 @@ export const routes: Routes = [
   {
     path: 'home',
     component: HomeComponent,
-    canActivate: [materiasTreeGuard]
+    canActivate: [authGuard, materiasTreeGuard]
   },
 
   {
     path: 'materias',
-    component: MateriasComponent
+    component: MateriasComponent,
+    canActivate: [authGuard]
   },
 
   {
     path: 'horarios',
-    component: HorariosComponent
+    component: HorariosComponent,
+    canActivate: [authGuard]
   },
 
   {
     path: 'materias/:materiaId',
-    component: MateriaDetalleComponent
+    component: MateriaDetalleComponent,
+    canActivate: [authGuard]
+  },
+
+  {
+    path: 'administracion',
+    component: AdminComponent,
+    canActivate: [adminGuard],
+    pathMatch: 'full'
   },
 
   {
     path: 'administracion/solicitudes-ayudante',
-    component: SolicitudesAyudanteAdminComponent,
-    canActivate: [adminGuard]
+    redirectTo: '/administracion',
+    pathMatch: 'full'
   },
 
   {
@@ -78,7 +89,13 @@ export const routes: Routes = [
   },
 
   {
+    path: 'mis-materiales',
+    component: MisMateriales,
+    canActivate: [authGuard]
+  },
+
+  {
     path: '**',
-    redirectTo: 'registro'
+    redirectTo: 'home'
   }
 ];

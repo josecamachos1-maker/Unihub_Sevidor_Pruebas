@@ -5,26 +5,69 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from './app.routes';
-import { Registro } from './pages/registro/registro';
 import { AuthService } from './services/auth.service';
 import { APP_CONFIG } from './config/app-config';
 import { MiActividadComponent } from './pages/mi-actividad/mi-actividad.component';
 import { Login } from './pages/login/login';
+import { AdminComponent } from './pages/admin/admin.component';
+import { adminGuard } from './guards/admin.guard';
+import { authGuard } from './guards/auth.guard';
+import { MisMateriales } from './pages/mis-materiales/mis-materiales';
+
+describe('Rutas de Administración', () => {
+  it('protege la página general y conserva la ruta anterior como redirección', () => {
+    const rutaAdmin = routes.find(route => route.path === 'administracion');
+    const rutaAnterior = routes.find(route => route.path === 'administracion/solicitudes-ayudante');
+
+    expect(rutaAdmin?.component).toBe(AdminComponent);
+    expect(rutaAdmin?.canActivate).toContain(adminGuard);
+    expect(rutaAnterior?.redirectTo).toBe('/administracion');
+  });
+});
+
+describe('Ruta de Mis materiales', () => {
+  it('registra la pantalla protegida por autenticación', () => {
+    const ruta = routes.find(route => route.path === 'mis-materiales');
+
+    expect(ruta?.component).toBe(MisMateriales);
+    expect(ruta?.canActivate).toContain(authGuard);
+  });
+});
+
+describe('Rutas protegidas', () => {
+  it.each(['home', 'materias', 'horarios', 'materias/:materiaId', 'perfil', 'mi-actividad', 'mis-materiales'])(
+    'exige autenticación en /%s',
+    (path) => {
+      const ruta = routes.find(route => route.path === path);
+
+      expect(ruta?.canActivate).toContain(authGuard);
+    }
+  );
+
+  it('mantiene públicas las pantallas de acceso', () => {
+    for (const path of ['', 'registro', 'login', 'recuperar-contrasena']) {
+      const ruta = routes.find(route => route.path === path);
+
+      expect(ruta?.canActivate).toBeUndefined();
+    }
+  });
+});
 
 describe('Rutas desconocidas', () => {
   beforeEach(() => {
+    localStorage.removeItem('usuario');
     TestBed.configureTestingModule({
       providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()]
     });
   });
 
   it.each(['/cursos', '/ruta-inexistente'])(
-    'redirige %s a una pantalla pública válida',
+    'redirige %s al login cuando no hay credenciales',
     async (url) => {
       const harness = await RouterTestingHarness.create(url);
 
-      expect(TestBed.inject(Router).url).toBe('/registro');
-      expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(Registro);
+      expect(TestBed.inject(Router).url).toBe('/login');
+      expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(Login);
     }
   );
 });

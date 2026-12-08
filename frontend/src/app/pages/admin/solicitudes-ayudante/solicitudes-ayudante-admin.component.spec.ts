@@ -2,10 +2,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Observable, of, Subject, throwError } from 'rxjs';
 
-import { SolicitudAyudanteResponse } from '../../models/ayudante-materia.model';
-import { routes } from '../../app.routes';
-import { AyudantesService } from '../../services/ayudantes.service';
-import { LanguageService } from '../../services/language.service';
+import { SolicitudAyudanteResponse } from '../../../models/ayudante-materia.model';
+import { routes } from '../../../app.routes';
+import { AyudantesService } from '../../../services/ayudantes.service';
+import { LanguageService } from '../../../services/language.service';
 import { SolicitudesAyudanteAdminComponent } from './solicitudes-ayudante-admin.component';
 
 describe('SolicitudesAyudanteAdminComponent', () => {
@@ -54,6 +54,15 @@ describe('SolicitudesAyudanteAdminComponent', () => {
     expect(texto).toContain('Lunes 10:00-12:00');
     expect(texto).toContain('Pendiente');
 
+  });
+
+  it('omite la descripción cuando está vacía', () => {
+    fixture.destroy();
+    service.obtenerSolicitudesAyudantePendientes.mockReturnValue(of([{ ...solicitud, motivo: '  ' }]));
+    fixture = TestBed.createComponent(SolicitudesAyudanteAdminComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.solicitud-card__motivation')).toBeNull();
   });
 
   it('muestra el estado vacío sin registros', () => {
@@ -131,7 +140,7 @@ describe('SolicitudesAyudanteAdminComponent', () => {
     pendiente.complete();
   });
 
-  it('conserva el resultado de decisión y permite reintentar si falla la recarga', () => {
+  it('conserva el resultado de decisión y muestra solo el error si falla la recarga', () => {
     fixture.destroy();
     const recarga = new Subject<SolicitudAyudanteResponse[]>();
     service.obtenerSolicitudesAyudantePendientes.mockReturnValueOnce(of([solicitud])).mockReturnValueOnce(recarga);
@@ -146,9 +155,10 @@ describe('SolicitudesAyudanteAdminComponent', () => {
     expect(fixture.componentInstance.cargando).toBe(false);
     expect(fixture.componentInstance.idEnProceso).toBe(null);
     expect(service.aprobarSolicitudAyudante).toHaveBeenCalledOnce();
-    fixture.componentInstance.cargarSolicitudes();
-    fixture.detectChanges();
-    expect(service.obtenerSolicitudesAyudantePendientes).toHaveBeenCalledTimes(4);
+    expect(service.obtenerSolicitudesAyudantePendientes).toHaveBeenCalledTimes(3);
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent)
+      .toContain('No se pudieron cargar las postulaciones.');
+    expect(fixture.nativeElement.querySelector('[role="alert"] button')).toBeNull();
     expect(service.aprobarSolicitudAyudante).toHaveBeenCalledOnce();
   });
 
@@ -156,12 +166,45 @@ describe('SolicitudesAyudanteAdminComponent', () => {
     const languageService = TestBed.inject(LanguageService);
     languageService.setLanguage('en');
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Teaching assistant applications');
+    expect(fixture.nativeElement.textContent).toContain('Grade obtained');
+    expect(fixture.nativeElement.textContent).toContain('Motivation');
     expect(fixture.nativeElement.querySelector('.solicitud-card__approve')?.textContent).toContain('Approve');
     languageService.setLanguage('es');
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Postulaciones de ayudantes');
+    expect(fixture.nativeElement.textContent).toContain('Nota obtenida');
+    expect(fixture.nativeElement.textContent).toContain('Motivación');
     expect(fixture.nativeElement.querySelector('.solicitud-card__approve')?.textContent).toContain('Aprobar');
+  });
+
+  it('presenta los estados y bloquea las acciones en solicitudes ya resueltas', () => {
+    fixture.destroy();
+    service.obtenerSolicitudesAyudantePendientes.mockReturnValue(of([
+      { ...solicitud, id: 18, estado: 'APROBADA' },
+      { ...solicitud, id: 19, estado: 'RECHAZADA' },
+    ]));
+    fixture = TestBed.createComponent(SolicitudesAyudanteAdminComponent);
+    fixture.detectChanges();
+
+    const tarjetas = fixture.nativeElement.querySelectorAll('.solicitud-card') as NodeListOf<HTMLElement>;
+    const aprobada = tarjetas[0].querySelector('.solicitud-card__status') as HTMLElement;
+    const rechazada = tarjetas[1].querySelector('.solicitud-card__status') as HTMLElement;
+
+    expect(aprobada.dataset['estado']).toBe('APROBADA');
+    expect(aprobada.textContent).toContain('Aprobada');
+    expect(rechazada.dataset['estado']).toBe('RECHAZADA');
+    expect(rechazada.textContent).toContain('Rechazada');
+    const botonesAprobada = tarjetas[0].querySelectorAll('button') as NodeListOf<HTMLButtonElement>;
+    const botonesRechazada = tarjetas[1].querySelectorAll('button') as NodeListOf<HTMLButtonElement>;
+    expect(Array.from(botonesAprobada).every(boton => boton.disabled)).toBe(true);
+    expect(Array.from(botonesRechazada).every(boton => boton.disabled)).toBe(true);
+  });
+
+  it('identifica el nombre del estudiante en las etiquetas accesibles de las acciones', () => {
+    const aprobar = fixture.nativeElement.querySelector('.solicitud-card__approve') as HTMLButtonElement;
+    const rechazar = fixture.nativeElement.querySelector('.solicitud-card__reject') as HTMLButtonElement;
+
+    expect(aprobar.getAttribute('aria-label')).toBe('Aprobar: Estudiante Uno');
+    expect(rechazar.getAttribute('aria-label')).toBe('Rechazar: Estudiante Uno');
   });
 
   it.each(['carga inicial', 'aprobación', 'rechazo', 'recarga posterior a decisión'])(
@@ -211,6 +254,9 @@ describe('SolicitudesAyudanteAdminComponent', () => {
     fixture.nativeElement.querySelector('.solicitud-card__approve').click();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('No tienes permiso para gestionar postulaciones.');
+    expect(fixture.componentInstance.idEnProceso).toBe(null);
+    expect((fixture.nativeElement.querySelector('.solicitud-card__approve') as HTMLButtonElement).disabled)
+      .toBe(false);
   });
 
   it('usa botones nativos accesibles por teclado', () => {

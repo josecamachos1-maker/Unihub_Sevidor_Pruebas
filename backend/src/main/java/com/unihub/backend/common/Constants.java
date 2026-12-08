@@ -160,6 +160,9 @@ public final class Constants {
 	// Base = ESTUDIANTES
 	public static final String BASE = "/api/estudiantes";
 
+	// Consultar los materiales del estudiante autenticado
+	public static final String MIS_MATERIALES_URL = BASE + "/me/materiales";
+
 	// Registrar un estudiante
 	public static final String REGISTRAR_URL = BASE;
 	// Que necesita: body EstudianteRequest
@@ -180,10 +183,14 @@ public final class Constants {
 	// Que necesita: body EstudianteLoginRequest (correo, ...)
 	// Que devuelve: EstudianteLoginResponse con sesion/token
 
-	// Agregar materias cursadas/aprobadas a un estudiante
+	// Obtener y actualizar las materias aprobadas de un estudiante
 	public static final String MATERIAS_APROBADAS_URL = BASE + "/{id}/materias-aprobadas";
-	// Que necesita: id del estudiante y body EstudianteMateriasAprobadasRequest (lista de materias)
-	// Que devuelve: EstudianteMateriasAprobadasResponse con la lista actualizada
+	// GET: id del estudiante y query opcional carrera
+	// PUT: id del estudiante y body EstudianteMateriasAprobadasRequest (lista de materias)
+	// Que devuelve: EstudianteMateriasAprobadasResponse con la lista actualizada y las materias de la carrera
+	// Eliminar una materia aprobada de un estudiante
+	public static final String ELIMINAR_MATERIA_APROBADA_URL = MATERIAS_APROBADAS_URL + "/{materia}";
+
 	// Recuperar la contrasena de un estudiante
 	public static final String RECUPERAR_CONTRASENA_URL = BASE + "/recuperar-contrasena";
 	// Que necesita: body EstudianteRecuperarContrasenaRequest (correoElectronico, nuevaContrasena, confirmarNuevaContrasena)
@@ -210,6 +217,16 @@ public final class Constants {
 	// Que necesita: nombre, carrera y semestre (todos opcionales)
 	// Que devuelve: Lista de MateriaResponse filtrada
 
+	// Obtener las carreras totales declaradas en las materias
+	public static final String CARRERAS_TOTALES_URL = BASE + "/carreras-totales";
+	// Que necesita: nada
+	// Que devuelve: Lista de nombres de carrera_total sin repetir
+
+	// Filtrar materias por carrera_total (el id del estudiante se valida)
+	public static final String POR_CARRERA_TOTAL_URL = BASE + "/por-carrera-total";
+	// Que necesita: carreraTotal e idEstudiante como parámetros de consulta
+	// Que devuelve: Lista de MateriaResponse de esa carrera_total
+
 	}
 
 	// HORARIOS
@@ -231,6 +248,32 @@ public final class Constants {
 	// Que necesita: body HorarioGeneracionRequest
 	// Que devuelve: Lista de HorarioResponse2 con los horarios generados
 
+	// Obtener horarios crudos de las materias que el estudiante puede cursar
+	public static final String MATERIAS_AUTOMATICAS_URL = BASE + "/materias-automaticas";
+	// Que necesita: carreraTotal e idEstudiante como parámetros de consulta
+	// Que devuelve: Lista de HorarioMateriaRequest lista para obtenerDatos
+
+
+	}
+
+	// HORARIOS MATERIA
+	public static final class HorariosMateria {
+
+	private HorariosMateria() {
+	}
+
+	// Base = HORARIOS MATERIA
+	public static final String BASE = "/api/horarios-materia";
+
+	// Cargar el horario crudo de una materia
+	public static final String CREAR_URL = BASE;
+	// Que necesita: body HorariosMateriaCargaRequest
+	// Que devuelve: HorariosMateriaResponse guardado
+
+	// Listar los horarios crudos almacenados
+	public static final String LISTAR_URL = BASE;
+	// Que necesita: nada
+	// Que devuelve: Lista de HorariosMateriaResponse
 
 	}
 
@@ -365,6 +408,9 @@ public final class Constants {
 	public static final String RECHAZAR_URL = BASE + "/{idSolicitud}/rechazar";
 	// Que necesita: idSolicitud
 	// Que devuelve: SolicitudMaterialResponse actualizado
+
+	public static final String ELIMINAR_URL = BASE + "/{idSolicitud}";
+	// Que necesita: idSolicitud de una solicitud pendiente
 
 	}
 
