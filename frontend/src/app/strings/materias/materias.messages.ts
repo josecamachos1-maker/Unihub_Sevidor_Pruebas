@@ -140,6 +140,8 @@ export const MESSAGES = {
   MODAL_SEMESTER_LABEL: 'Semestre sugerido',
   MODAL_ACADEMIC_PREREQUISITES_LABEL: 'Prerrequisitos',
   MODAL_RECOMMENDED_PREREQUISITES_LABEL: 'Conocimientos previos recomendados',
+  MODAL_RECOMMENDED_PREREQUISITES_LOADING: 'Cargando conocimientos recomendados…',
+  MODAL_RECOMMENDED_PREREQUISITES_ERROR: 'No se pudieron cargar los conocimientos recomendados.',
   MODAL_INFORMATION_UNAVAILABLE: 'Información no disponible',
   MODAL_NO_PREREQUISITES: 'Sin prerequisitos',
   MODAL_DOMINANCE_LABEL: 'Predominio',
@@ -173,9 +175,6 @@ export const MESSAGES = {
   MATERIA_DETAIL_SECTION_MATERIAL:
     'Material',
 
-  MATERIA_DETAIL_SECTION_EVALUATIONS:
-    'Evaluaciones',
-
   MATERIA_DETAIL_SECTION_ASSISTANTS:
     'Ayudantes',
 
@@ -184,6 +183,7 @@ export const MESSAGES = {
   MATERIAL_TYPE_FILTER: 'Tipo',
   MATERIAL_FILTER_ALL: 'Todos',
   MATERIAL_ADD_BUTTON: 'Agregar material',
+  MATERIAL_SHOW_MORE: 'Mostrar más materiales',
   MATERIAL_LOADING: 'Cargando materiales...',
   MATERIAL_LOAD_ERROR: 'No se pudieron cargar los materiales. Intenta de nuevo.',
   MATERIAL_EMPTY: 'No hay materiales para mostrar.',

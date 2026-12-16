@@ -97,6 +97,11 @@ public class JwtAuthenticationInterceptor implements HandlerInterceptor {
             return true;
         }
 
+        // Solicitudes de reporte de material: públicas (según solicitud del proyecto).
+        if (path.equals("/api/solicitud-reporte") || path.startsWith("/api/solicitud-reporte/")) {
+            return true;
+        }
+
         // HU-51: la gestión de materias aprobadas no requiere JWT.
         if (path.matches("/api/estudiantes/\\d+/materias-aprobadas(/.*)?")) {
             return true;
@@ -104,10 +109,13 @@ public class JwtAuthenticationInterceptor implements HandlerInterceptor {
 
         if ("/api/test".equals(path) || "/api/health/database".equals(path)
                 || (HttpMethod.POST.matches(method)
-                    && ("/api/estudiantes".equals(path) || "/api/estudiantes/login".equals(path)
-                        || "/api/estudiantes/recuperar-contrasena".equals(path)
+                    && ("/api/estudiantes".equals(path) 
+                        || "/api/estudiantes/login".equals(path)
+                        || "/api/estudiantes/recuperar-contrasena/solicitar".equals(path)
+                        || "/api/estudiantes/recuperar-contrasena/confirmar".equals(path)
+                        || "/api/resumen-materias/actualizar".equals(path)
                         || path.startsWith("/api/horarios/")
-                         || "/api/horarios-materia".equals(path)
+                        || "/api/horarios-materia".equals(path)
                         || "/api/material/subir".equals(path)
                         || "/api/docentes".equals(path) || "/api/docente-materia".equals(path)))) {
             return true;

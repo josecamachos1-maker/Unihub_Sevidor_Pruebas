@@ -191,10 +191,11 @@ public final class Constants {
 	// Eliminar una materia aprobada de un estudiante
 	public static final String ELIMINAR_MATERIA_APROBADA_URL = MATERIAS_APROBADAS_URL + "/{materia}";
 
-	// Recuperar la contrasena de un estudiante
-	public static final String RECUPERAR_CONTRASENA_URL = BASE + "/recuperar-contrasena";
-	// Que necesita: body EstudianteRecuperarContrasenaRequest (correoElectronico, nuevaContrasena, confirmarNuevaContrasena)
-	// Que devuelve: EstudianteResponse con los datos del estudiante actualizado
+	// Solicitar recuperación de contraseña.
+	public static final String SOLICITAR_RECUPERACION_URL = BASE + "/recuperar-contrasena/solicitar";
+
+	// Confirmar recuperación de contraseña.
+	public static final String CONFIRMAR_RECUPERACION_URL = BASE + "/recuperar-contrasena/confirmar";
 
 	}
 
@@ -414,6 +415,42 @@ public final class Constants {
 
 	}
 
+	// SOLICITUD REPORTE (reportar material publicado)
+	public static final class SolicitudReporte {
+
+	private SolicitudReporte() {
+	}
+
+	// Base = SOLICITUD REPORTE
+	public static final String BASE = "/api/solicitud-reporte";
+
+	// Crear una solicitud de reporte (estudiante autenticado)
+	public static final String CREAR_URL = BASE;
+	// Que necesita: body SolicitudReporteRequest (idMaterial). JWT del estudiante.
+	// Que devuelve: SolicitudReporteResponse creada (estado PENDIENTE)
+
+	// Obtener todas las solicitudes de reporte (admin)
+	public static final String TODAS_URL = BASE;
+	// Que necesita: nada (admin)
+	// Que devuelve: Lista de SolicitudReporteResponse
+
+	// Obtener solicitudes de reporte pendientes (admin)
+	public static final String PENDIENTES_URL = BASE + "/pendientes";
+	// Que necesita: nada (admin)
+	// Que devuelve: Lista de SolicitudReporteResponse con estado PENDIENTE
+
+	// Aceptar solicitud de reporte (admin) -> elimina el material y su archivo
+	public static final String ACEPTAR_URL = BASE + "/{idSolicitud}/aceptar";
+	// Que necesita: idSolicitud (admin)
+	// Que devuelve: SolicitudReporteResponse actualizado
+
+	// Rechazar solicitud de reporte (admin)
+	public static final String RECHAZAR_URL = BASE + "/{idSolicitud}/rechazar";
+	// Que necesita: idSolicitud (admin)
+	// Que devuelve: SolicitudReporteResponse actualizado
+
+	}
+
 	// NOTIFICACIONES
 	public static final class Notificacion {
 
@@ -545,6 +582,27 @@ public final class Constants {
 	public static final String POR_ESTUDIANTE_URL = BASE + "/estudiante/{idEstudiante}";
 	// Que necesita: idEstudiante
 	// Que devuelve: Lista de ActividadEstudianteResponse ordenada por fecha descendente
+
+	}
+
+	// RESUMEN MATERIA
+	public static final class ResumenMateria {
+
+	private ResumenMateria() {
+	}
+
+	// Base = RESUMEN MATERIA
+	public static final String BASE = "/api/resumen-materias";
+
+	// Actualizar resumenes de materias
+	public static final String ACTUALIZAR_URL = BASE + "/actualizar";
+	// Que necesita: nada
+	// Que devuelve: ResumenMateriaResponse con el resultado de la actualizacion
+
+	// Obtener todos los resumenes de materias
+	public static final String OBTENER_TODOS_URL = BASE;
+	// Que necesita: nada
+	// Que devuelve: Lista de ResumenMateriasResponse
 
 	}
 

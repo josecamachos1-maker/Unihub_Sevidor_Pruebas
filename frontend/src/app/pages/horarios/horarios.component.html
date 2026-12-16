@@ -24,13 +24,14 @@
           {{ textos.AUTO_LOAD_SUBJECTS }}
         </button>
 
-        <!-- <button
+        <button
           type="button"
           class="btn-descargar"
+          [attr.aria-haspopup]="'dialog'"
           (click)="abrirModalDescargar()">
           <span aria-hidden="true">↓</span>
           {{ textos.DOWNLOAD_SCHEDULE }}
-        </button> -->
+        </button>
       </div>
     </div>
 
@@ -67,9 +68,11 @@
           <input
             type="number"
             class="panel-filtros__numero"
-            min="1"
+            [min]="MIN_MATERIAS"
+            [max]="MAX_MATERIAS"
             [attr.aria-label]="textos.MIN_SUBJECTS"
             [(ngModel)]="cantidadMin"
+            (blur)="normalizarCantidadMinima()"
           >
 
           <span class="panel-filtros__separador" aria-hidden="true">–</span>
@@ -77,16 +80,13 @@
           <input
             type="number"
             class="panel-filtros__numero"
-            min="1"
+            [min]="MIN_MATERIAS"
+            [max]="MAX_MATERIAS"
             [attr.aria-label]="textos.MAX_SUBJECTS"
             [(ngModel)]="cantidadMax"
+            (blur)="normalizarCantidadMaxima()"
           >
         </div>
-
-        <label class="panel-filtros__huecos">
-          <input type="checkbox" [(ngModel)]="evitarHuecos">
-          <span>{{ textos.NO_GAPS }}</span>
-        </label>
 
         <button
           type="button"
@@ -102,7 +102,7 @@
 
       </div>
 
-      <div class="panel-list">
+      <div class="panel-list" [class.con-expandida]="hayMateriaExpandida">
 
         @for (materia of materiasPaginadas; track materia.codigo) {
           <article class="materia-horario">
@@ -154,7 +154,7 @@
                   class="materia-horario__toggle"
                   [class.materia-horario__toggle--abierto]="estaExpandida(materia)"
                   [attr.aria-expanded]="estaExpandida(materia)"
-                  (click)="alternarExpansion(materia)">
+                  (click)="alternarExpansion(materia, $event)">
 
                   <span>
                     {{ estaExpandida(materia) ? textos.HIDE_OFFERS : textos.SHOW_OFFERS }}
@@ -225,7 +225,7 @@
       <!-- SELECTOR DE SOLUCIONES GENERADAS -->
       @if (soluciones.length > 0) {
 
-        <div class="resultados__barra resultados__barra--soluciones">
+        <div class="resultados__barra">
 
           <div class="resultados__info">
 
@@ -245,12 +245,12 @@
             </svg>
 
             <span>
-              {{ textos.GENERATED_SOLUTIONS ?? 'Soluciones generadas' }}: {{ soluciones.length }}
+              {{ textos.OPTIONS_FOUND }} {{ soluciones.length }}
             </span>
 
           </div>
 
-          <div class="resultados__solucion-selector">
+          <div class="resultados__paginacion">
 
             <button
               type="button"
@@ -260,10 +260,7 @@
             </button>
 
             <span>
-              {{ (textos.SOLUTION ?? 'Solución') }} {{ solucionSeleccionadaIndex + 1 }} / {{ soluciones.length }}
-              @if (soluciones[solucionSeleccionadaIndex].puntuacion !== undefined) {
-                · {{ textos.SCORE ?? 'Puntuación' }}: {{ soluciones[solucionSeleccionadaIndex].puntuacion }}
-              }
+              {{ solucionSeleccionadaIndex + 1 }} / {{ soluciones.length }}
             </span>
 
             <button
@@ -394,7 +391,7 @@
                   {{ textos.HOUR }}
                 </div>
 
-                @for (dia of dias; track dia) {
+                @for (dia of dias; track $index) {
                   <div class="calendario__dia">
                     {{ dia }}
                   </div>
@@ -422,7 +419,7 @@
 
                 <div class="calendario__dias">
 
-                  @for (dia of dias; track dia) {
+                  @for (dia of dias; track $index) {
 
                     <div class="calendario__columna">
 
@@ -833,19 +830,21 @@
           <div class="descarga-vista-previa__contenido">
             <h3>{{ textos.TITLE }}</h3>
 
-            <p>
-              {{ textos.OPTION_LABEL }} {{ paginaActual }}
-              {{ textos.SCHEDULE_OPTION_OF }} {{ totalHorarios }}
-            </p>
+            @if (mostrarResumenOpcion) {
+              <p>
+                {{ textos.OPTION_LABEL }} {{ numeroOpcionActual }}
+                {{ textos.SCHEDULE_OPTION_OF }} {{ totalOpcionesActual }}
+              </p>
+            } @else {
+              <p class="modal-vacio">{{ textos.DOWNLOAD_NO_OPTION }}</p>
+            }
 
-            <p>
-              {{ materiasSeleccionadas.length }}
-              {{
-                materiasSeleccionadas.length === 1
-                  ? textos.SELECTED_SUBJECT
-                  : textos.SELECTED_SUBJECTS
-              }}
-            </p>
+            @if (materiasSeleccionadas.length > 0) {
+              <p>
+                {{ materiasSeleccionadas.length }}
+                {{ etiquetaMateriasSeleccionadas }}
+              </p>
+            }
           </div>
 
         </div>
@@ -865,7 +864,7 @@
 
               <div>
                 <strong>{{ nombreMateriaVisible(materia) }}</strong>
-                <small>{{ materia.codigo }}</small>
+                <small>{{ codigoMateriaVisible(materia) }}</small>
               </div>
 
             </div>
@@ -880,6 +879,25 @@
 
         </div>
 
+        <p class="horarios-descarga-hint">{{ textos.DOWNLOAD_PDF_HINT }}</p>
+
+        @if (mensajeDescarga) {
+          <p
+            class="horarios-descarga-status"
+            role="status"
+            aria-live="polite">
+            {{ mensajeDescarga }}
+          </p>
+        }
+
+        @if (errorDescarga) {
+          <p
+            class="horarios-descarga-status horarios-descarga-status--error"
+            role="alert">
+            {{ errorDescarga }}
+          </p>
+        }
+
         <div class="modal-footer">
 
           <button
@@ -892,9 +910,43 @@
           <button
             type="button"
             class="btn-agregar"
-            (click)="cerrarModalDescargar()">
+            [disabled]="descargandoHorario || !puedeDescargarHorario"
+            (click)="descargarHorario()">
             <span aria-hidden="true">↓</span>
-            {{ textos.CONFIRM }}
+            {{ descargandoHorario ? textos.DOWNLOADING : textos.DOWNLOAD_FILE }}
+          </button>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  }
+
+  @if (modalMinimoMateriasAbierto) {
+
+    <div class="modal-overlay">
+
+      <section
+        class="modal modal--validacion"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-minimo-materias-mensaje">
+
+        <p
+          id="modal-minimo-materias-mensaje"
+          class="modal-validacion__mensaje">
+          {{ textos.MINIMUM_SUBJECTS_WARNING }}
+        </p>
+
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="btn-agregar"
+            (click)="cerrarModalMinimoMaterias()">
+            {{ textos.ACKNOWLEDGE }}
           </button>
 
         </div>

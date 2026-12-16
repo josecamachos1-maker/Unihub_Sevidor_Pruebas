@@ -140,6 +140,9 @@ export const MESSAGES_EN = {
   MODAL_ACADEMIC_PREREQUISITES_LABEL: 'Prerequisites',
   MODAL_RECOMMENDED_PREREQUISITES_LABEL:
     'Recommended previous knowledge',
+  MODAL_RECOMMENDED_PREREQUISITES_LOADING: 'Loading recommended knowledge…',
+  MODAL_RECOMMENDED_PREREQUISITES_ERROR:
+    'Recommended knowledge could not be loaded.',
   MODAL_INFORMATION_UNAVAILABLE: 'Information unavailable',
   MODAL_NO_PREREQUISITES: 'No prerequisites',
   MODAL_DOMINANCE_LABEL: 'Predominance',
@@ -184,6 +187,7 @@ export const MESSAGES_EN = {
   MATERIAL_TYPE_FILTER: 'Type',
   MATERIAL_FILTER_ALL: 'All',
   MATERIAL_ADD_BUTTON: 'Add material',
+  MATERIAL_SHOW_MORE: 'Show more materials',
   MATERIAL_LOADING: 'Loading materials...',
   MATERIAL_LOAD_ERROR: 'Materials could not be loaded. Please try again.',
   MATERIAL_EMPTY: 'There is no material to display.',
